@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Injective Binary Options Market - Complete Flow</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            background: #1e293b;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+        h1 {
+            color: #fff;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            text-shadow: 0 0 20px rgba(124,58,237,0.5);
+        }
+        .subtitle {
+            color: #94a3b8;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 1.2em;
+        }
+        .mermaid {
+            background: #fff;
+            border-radius: 15px;
+            padding: 20px;
+            overflow-x: auto;
+        }
+        .info-box {
+            background: #0f172a;
+            border-left: 4px solid #7C3AED;
+            padding: 20px;
+            margin-top: 30px;
+            border-radius: 10px;
+            color: #cbd5e1;
+        }
+        .info-box h3 {
+            color: #7C3AED;
+            margin-top: 0;
+        }
+        .info-box ul {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+        .info-box li {
+            margin: 8px 0;
+            line-height: 1.6;
+        }
+        .highlight {
+            color: #10b981;
+            font-weight: bold;
+        }
+        .warning {
+            color: #f59e0b;
+            font-weight: bold;
+        }
+        .footer {
+            text-align: center;
+            color: #64748b;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #334155;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Injective Binary Options Market</h1>
+        <div class="subtitle">Complete Flow: From Oracle Creation to Settlement</div>
+        
+        <div class="mermaid">
+%%{init: {'theme':'default', 'themeVariables': { 'primaryColor':'#e0e7ff','primaryTextColor':'#1e293b','primaryBorderColor':'#7C3AED','lineColor':'#7C3AED','secondaryColor':'#ddd6fe','tertiaryColor':'#ede9fe','fontSize':'14px'}}}%%
+
+graph TB
+    Start([🚀 START]) --> Step1
+
+    subgraph Phase1["📋 PHASE 1: Oracle Provider Setup - ONE TIME ONLY"]
+        Step1[Create Governance Proposal<br/>GrantProviderPrivilegeProposal<br/>━━━━━━━━━━━━━━━━━━━<br/>provider: mybettingoracle<br/>relayers: inj1abc...] --> Step2[Submit to Governance<br/>+ Deposit INJ tokens]
+        Step2 --> Step3{Voting Period<br/>2-7 days}
+        Step3 -->|❌ Rejected| End1[Cannot create markets]
+        Step3 -->|✅ Approved| Step4[🎉 Oracle Provider Registered<br/>Ready to create unlimited markets!]
+    end
+
+    Step4 --> Step5
+
+    subgraph Phase2["🏪 PHASE 2: Market Creation - UNLIMITED TIMES"]
+        Step5[Create Market Message<br/>MsgInstantBinaryOptionsMarketLaunch] --> Step6[Define Market Parameters:<br/>━━━━━━━━━━━━━━━━━━━<br/>• ticker: UFC-JONES-WIN-15112025<br/>• oracleSymbol: UFC-JONES-WIN-15112025<br/>• oracleProvider: mybettingoracle<br/>• quoteDenom: USDT<br/>• expirationTimestamp: 2025-11-15 00:00<br/>• settlementTimestamp: 2025-11-15 01:00]
+        
+        Step6 --> Step7[Broadcast Transaction<br/>to Injective Chain]
+        Step7 --> Step8[✅ Market Created & Active<br/>Users can start trading!]
+    end
+
+    Step8 --> Step9
+
+    subgraph Phase3["💰 PHASE 3: Trading Period"]
+        Step9[Market Status: ACTIVE] --> Trading["👥 Trading Activity:<br/>━━━━━━━━━━━━━━━━━━━<br/>Alice buys YES at $0.60<br/>  → locks $0.60 margin<br/>Bob sells YES at $0.60<br/>  → locks $0.40 margin<br/>━━━━━━━━━━━━━━━━━━━<br/>Price = Probability"]
+        
+        Trading --> Step10{ExpirationTimestamp<br/>Reached?}
+        Step10 -->|No<br/>Keep Trading| Trading
+        Step10 -->|Yes| Step11[⏸️ Market Status: EXPIRED<br/>━━━━━━━━━━━━━━━━━━━<br/>✓ Trading STOPS<br/>✓ Orders CANCELLED<br/>✓ Positions FROZEN]
+    end
+
+    Step11 --> Step12
+
+    subgraph Phase4["🔮 PHASE 4: Oracle Data Collection"]
+        Step12[Real Event Happens<br/>UFC Fight Ends] --> Step13[Your Backend System<br/>Monitors Event Result]
+        
+        Step13 --> API["🌐 Data Sources:<br/>━━━━━━━━━━━━━━━━━━━<br/>• UFC API<br/>• ESPN API<br/>• Manual Verification<br/>• Multi-sig Consensus"]
+        
+        API --> Step14{Determine<br/>Outcome}
+        
+        Step14 -->|Jones Wins| Result1[Set price = 1.0<br/>YES wins]
+        Step14 -->|Jones Loses| Result2[Set price = 0.0<br/>NO wins]
+        Step14 -->|Draw| Result3[Set price = 0.5<br/>Partial settlement]
+        Step14 -->|Cancelled| Result4[Set price = -1.0<br/>Trigger refund]
+        
+        Result1 --> Step15
+        Result2 --> Step15
+        Result3 --> Step15
+        Result4 --> Step15
+        
+        Step15[Create MsgRelayProviderPrices]
+    end
+
+    Step15 --> Step16
+
+    subgraph Phase5["📡 PHASE 5: Price Relay to Blockchain"]
+        Step16[Send Transaction<br/>MsgRelayProviderPrices] --> RelayMsg["📨 Message Content:<br/>━━━━━━━━━━━━━━━━━━━<br/>sender: inj1abc...<br/>provider: mybettingoracle<br/>symbols: [UFC-JONES-WIN-15112025]<br/>prices: [1.0]"]
+        
+        RelayMsg --> Step17[✅ Price Recorded On-Chain<br/>Waiting for settlement...]
+    end
+
+    Step17 --> Step18
+
+    subgraph Phase6["⚖️ PHASE 6: Settlement & Payout"]
+        Step18{Settlement<br/>Trigger?}
+        
+        Step18 -->|Auto at<br/>SettlementTimestamp| Natural["⏰ Automatic Settlement<br/>System uses latest oracle price"]
+        Step18 -->|Manual by<br/>Admin| Force["👤 Force Settlement<br/>MsgAdminUpdateBinaryOptionsMarket"]
+        
+        Natural --> Step19
+        Force --> Step19
+        
+        Step19{Oracle Price<br/>Value?}
+        
+        Step19 -->|1.0<br/>YES Wins| Settle1["💰 Payout Calculation:<br/>━━━━━━━━━━━━━━━━━━━<br/>Alice YES at $0.60<br/>  → Wins $0.40 profit<br/>  → Total: $1.00<br/>Bob NO at $0.60<br/>  → Loses $0.40<br/>  → Total: $0.00"]
+        
+        Step19 -->|0.0<br/>NO Wins| Settle2["💰 Payout Calculation:<br/>━━━━━━━━━━━━━━━━━━━<br/>Alice YES at $0.60<br/>  → Loses $0.60<br/>  → Total: $0.00<br/>Bob NO at $0.60<br/>  → Wins $0.60 profit<br/>  → Total: $1.00"]
+        
+        Step19 -->|0.5<br/>Draw| Settle3["💰 Partial Settlement:<br/>━━━━━━━━━━━━━━━━━━━<br/>Alice gets $0.50<br/>Bob gets $0.50<br/>Everyone splits 50/50"]
+        
+        Step19 -->|-1.0<br/>Cancelled| Settle4["🔄 FULL REFUND:<br/>━━━━━━━━━━━━━━━━━━━<br/>Alice gets $0.60 back<br/>Bob gets $0.40 back<br/>No winners/losers"]
+        
+        Step19 -->|No Price<br/>Relayed| Settle5["⚠️ Default Refund:<br/>━━━━━━━━━━━━━━━━━━━<br/>System auto-refunds<br/>all positions"]
+        
+        Settle1 --> Step20
+        Settle2 --> Step20
+        Settle3 --> Step20
+        Settle4 --> Step20
+        Settle5 --> Step20
+        
+        Step20[💀 Market Status: DEMOLISHED<br/>━━━━━━━━━━━━━━━━━━━<br/>Positions settled automatically<br/>Market permanently closed<br/>Cannot be reactivated]
+    end
+
+    Step20 --> Step21{Create Another<br/>Market?}
+    Step21 -->|Yes| Step5
+    Step21 -->|No| End2([✅ COMPLETE])
+
+    style Start fill:#10b981,stroke:#059669,stroke-width:3px,color:#fff
+    style End1 fill:#ef4444,stroke:#dc2626,stroke-width:3px,color:#fff
+    style End2 fill:#10b981,stroke:#059669,stroke-width:3px,color:#fff
+    style Step4 fill:#7C3AED,stroke:#6d28d9,stroke-width:3px,color:#fff
+    style Step8 fill:#3b82f6,stroke:#2563eb,stroke-width:3px,color:#fff
+    style Step11 fill:#f59e0b,stroke:#d97706,stroke-width:3px,color:#fff
+    style Step17 fill:#8b5cf6,stroke:#7c3aed,stroke-width:3px,color:#fff
+    style Step20 fill:#ef4444,stroke:#dc2626,stroke-width:3px,color:#fff
+    style Phase1 fill:#fef3c7,stroke:#f59e0b,stroke-width:4px
+    style Phase2 fill:#dbeafe,stroke:#3b82f6,stroke-width:4px
+    style Phase3 fill:#d1fae5,stroke:#10b981,stroke-width:4px
+    style Phase4 fill:#fed7aa,stroke:#ea580c,stroke-width:4px
+    style Phase5 fill:#e9d5ff,stroke:#a855f7,stroke-width:4px
+    style Phase6 fill:#fecaca,stroke:#ef4444,stroke-width:4px
+        </div>
+
+        <div class="info-box">
+            <h3>🔑 Key Concepts</h3>
+            <ul>
+                <li><span class="highlight">ONE Oracle Provider</span> → Can create <span class="highlight">UNLIMITED Markets</span></li>
+                <li>Each market needs a <span class="highlight">unique oracleSymbol</span> (e.g., UFC-JONES-WIN-15112025)</li>
+                <li>Settlement is <span class="highlight">AUTOMATIC</span> at SettlementTimestamp</li>
+                <li><span class="warning">Safety Feature:</span> If oracle fails to relay price → Automatic REFUND</li>
+                <li>Zero-sum market: Total locked = $1.00 per contract</li>
+                <li>Price range: $0.00 - $1.00 (represents probability)</li>
+            </ul>
+        </div>
+
+        <div class="info-box">
+            <h3>💡 Example Calculation</h3>
+            <ul>
+                <li><strong>Alice buys YES at $0.60:</strong><br/>
+                    → Locks $0.60 margin<br/>
+                    → If wins (price=1.0): Gets $1.00 → Profit $0.40<br/>
+                    → If loses (price=0.0): Gets $0.00 → Loss $0.60
+                </li>
+                <li><strong>Bob sells YES at $0.60 (same as buying NO):</strong><br/>
+                    → Locks $0.40 margin<br/>
+                    → If wins (price=0.0): Gets $1.00 → Profit $0.60<br/>
+                    → If loses (price=1.0): Gets $0.00 → Loss $0.40
+                </li>
+            </ul>
+        </div>
+
+        <div class="info-box">
+            <h3>⚡ Timeline Example</h3>
+            <ul>
+                <li><strong>Nov 14, 23:00</strong> - Market created, trading opens</li>
+                <li><strong>Nov 15, 00:00</strong> - ExpirationTimestamp → Trading stops</li>
+                <li><strong>Nov 15, 00:00-00:30</strong> - UFC fight happens</li>
+                <li><strong>Nov 15, 00:35</strong> - Oracle relays result (price = 1.0)</li>
+                <li><strong>Nov 15, 01:00</strong> - SettlementTimestamp → Auto settlement</li>
+                <li><strong>Result:</strong> All positions paid out automatically!</li>
+            </ul>
+        </div>
+
+        <div class="footer">
+            <p>Injective Binary Options Market Flow v1.0</p>
+            <p>Created for understanding the complete process from oracle setup to settlement</p>
+        </div>
+    </div>
+
+    <script>
+        mermaid.initialize({ 
+            startOnLoad: true,
+            theme: 'default',
+            flowchart: { 
+                useMaxWidth: true,
+                htmlLabels: true,
+                curve: 'basis'
+            }
+        });
+    </script>
+</body>
+</html>
